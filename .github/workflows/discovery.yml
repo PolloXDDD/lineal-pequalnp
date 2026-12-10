@@ -27,14 +27,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      STATE_DIR: ${{ runner.temp }}/omega-progress
-      MIGRATION_DIR: ${{ runner.temp }}/omega-migration
       COUNT: ${{ inputs.count || '100000' }}
       ROUNDS: ${{ inputs.rounds || '5' }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: true
+      - name: Set worktree paths
+        run: |
+          echo "STATE_DIR=$RUNNER_TEMP/omega-progress" >> "$GITHUB_ENV"
+          echo "MIGRATION_DIR=$RUNNER_TEMP/omega-migration" >> "$GITHUB_ENV"
       - name: Test search engine
         run: python3 -m unittest discover -s synthesis -p 'test_*.py'
       - name: Open durable progress branch
