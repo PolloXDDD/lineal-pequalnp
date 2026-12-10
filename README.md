@@ -8,6 +8,7 @@ Inspired by [Google Research's certificate generation project](https://github.co
 - `synthesis/machines.py`: bounded indexed enumeration interleaved with adaptive mutation, counterexample corpus and resumable JSON checkpoint. A budget failure rejects only the particular machine/bound pair.
 - `generators/candidate_proofs.py`: concrete machine definitions, finite Python/Lean encoding and trace checks, tactic portfolios for universal halting and correctness, and final theorem assembly only after every obligation passes.
 - `generators/proof_search.py`: generic machine lemmas.
+- `generators/invariants.py`: automatic abstract reachability invariant generation and universal induction proof attempts.
 - `synthesis/test_machines.py`: encoding, simulator, decoder and SAT oracle regression tests.
 - GitHub Actions: four shards, cache-backed checkpoint restoration, artifacts and logs.
 
@@ -18,6 +19,7 @@ python3 synthesis/machines.py --seed 0 --count 10000 --resume
 lake update
 lake build
 python3 generators/proof_search.py
+python3 generators/invariants.py
 python3 generators/candidate_proofs.py
 ```
 
