@@ -1,0 +1,32 @@
+[
+  {
+    "goal": "run_zero",
+    "tactic": 0,
+    "accepted": true
+  },
+  {
+    "goal": "run_succ",
+    "tactic": 0,
+    "accepted": true
+  },
+  {
+    "goal": "run_add",
+    "tactic": 0,
+    "accepted": false
+  },
+  {
+    "goal": "run_add",
+    "tactic": 1,
+    "accepted": false
+  },
+  {
+    "goal": "run_add",
+    "tactic": 2,
+    "accepted": false
+  },
+  {
+    "goal": "run_add",
+    "tactic": 3,
+    "accepted": true
+  }
+]
