@@ -1,4 +1,4 @@
-name: OMEGA persistent discovery V4.4
+name: OMEGA persistent discovery V4.5
 on:
   push:
     branches: [main]
@@ -18,11 +18,11 @@ on:
         type: string
       rounds:
         description: Batches per run (1-300)
-        default: '30'
+        default: '300'
         type: string
       minutes:
         description: Search window in minutes (1-330); extended runs require appropriate compute allowance
-        default: '35'
+        default: '300'
         type: string
 permissions:
   contents: write
@@ -33,11 +33,11 @@ concurrency:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 360 || 60 }}
+    timeout-minutes: ${{ github.event_name != 'schedule' && 360 || 60 }}
     env:
       COUNT: ${{ inputs.count || '100000' }}
-      ROUNDS: ${{ inputs.rounds || '30' }}
-      MINUTES: ${{ inputs.minutes || '35' }}
+      ROUNDS: ${{ inputs.rounds || (github.event_name == 'schedule' && '30' || '300') }}
+      MINUTES: ${{ inputs.minutes || (github.event_name == 'schedule' && '35' || '300') }}
     steps:
       - uses: actions/checkout@v4
         with:
