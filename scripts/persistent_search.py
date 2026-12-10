@@ -47,13 +47,15 @@ def validate(d,seed):
     return d
 
 def publish_status(state,obj):
+    q=state/'progress/pending-traces.json'
+    obj['pending_traces']=len(read(q)) if q.exists() else 0
     obj['updated_utc']=datetime.now(timezone.utc).isoformat()
     write(state/'progress/status.json',obj)
     t=obj['totals']
     lines=['# OMEGA — live research progress','',f"Updated (UTC): {obj['updated_utc']}",f"Run: {obj['run']} | Phase: {obj['phase']}",'', '| Metric | Cumulative |','|---|---:|']
     for label,k in [('Iterations','cursor'),('Evaluated candidates','tested'),('Wrong answers','wrong'),('Budget exceeded','budget_exceeded'),('Skipped indices','skipped'),('Empirical survivors','survivors_total')]:
         lines.append(f'| {label} | {t[k]:,} |')
-    lines.extend(['',f"Verified candidate target: {obj.get('verified_target',False)}",'','| Shard | Cursor | Next indexed machine |','|---|---:|---:|'])
+    lines.extend(['',f"Pending trace certificates (not verified): {obj['pending_traces']}",'',f"Verified candidate target: {obj.get('verified_target',False)}",'','| Shard | Cursor | Next indexed machine |','|---|---:|---:|'])
     for x in obj['shards']:
         lines.append(f"| {x['seed']} | {x['cursor']:,} | {x['next_indexed_machine']:,} |")
     lines.extend(['','Finite tests and certified auxiliary lemmas do not establish P=NP.','[Full history](../history)',''])
@@ -120,6 +122,13 @@ def main():
     migrate(state,a.migration_dir)
     if a.migrate_only:return
     out=Path('out');out.mkdir(exist_ok=True)
+    pending=state/'progress/pending-traces.json'
+    local_pending=out/'pending-traces.json'
+    if pending.exists():shutil.copy2(pending,local_pending)
+    def save_pending():
+        if local_pending.exists():write(pending,read(local_pending))
+    def proof_phase_name(base):
+        return base+'-with-pending' if pending.exists() and read(pending) else base
     run_id=os.getenv('GITHUB_RUN_ID','local')+'-'+os.getenv('GITHUB_RUN_ATTEMPT','1')
     history=state/'history'/run_id
     history.mkdir(parents=True,exist_ok=True)
@@ -136,11 +145,12 @@ def main():
         for seed in range(SHARDS):
             src=state/'progress'/f'machines-{seed}.json'
             shutil.copy2(src,out/src.name)
-        rc=run_command([sys.executable,'generators/candidate_proofs.py'],retry/'candidate_proofs.log',360)
+        rc=run_command([sys.executable,'generators/candidate_proofs.py','--retry-pending'],retry/'candidate_proofs.log',480)
+        save_pending()
         folder=out/'candidate-proofs'
         if folder.exists():shutil.copytree(folder,retry/'candidate-proofs')
         write(retry/'verification.json',dict(exit_code=rc,previous=previous))
-        obj=status(state,run_id,'previous-retry-verified' if rc==0 else 'previous-retry-error')
+        obj=status(state,run_id,proof_phase_name('previous-retry-verified') if rc==0 else 'previous-retry-error')
         report=folder/'report.json'
         obj['verified_target']=rc==0 and report.exists() and any(x['kind']=='target' and x['accepted'] for x in read(report))
         publish_status(state,obj)
@@ -190,8 +200,11 @@ def main():
             if folder.exists():shutil.rmtree(folder)
         proof_rc={}
         for script in ('proof_search','invariants','candidate_proofs'):
-            proof_rc[script]=run_command([sys.executable,f'generators/{script}.py'],
-                batch/f'{script}.log',360 if script=='candidate_proofs' else 180)
+            cmd=[sys.executable,f'generators/{script}.py']
+            if script=='candidate_proofs' and i==1 and not previous['phase'].endswith(('-proof-error','-search','-retry-error')):
+                cmd.append('--retry-pending')
+            proof_rc[script]=run_command(cmd,batch/f'{script}.log',480 if script=='candidate_proofs' else 180)
+        save_pending()
         for name in ('proofs','invariants','candidate-proofs'):
             folder=out/name
             if folder.exists():shutil.copytree(folder,batch/name)
@@ -199,8 +212,8 @@ def main():
         report=out/'candidate-proofs/report.json'
         if proof_rc['candidate_proofs']==0 and report.exists():
             verified_target=any(x['kind']=='target' and x['accepted'] for x in read(report))
-        write(batch/'verification.json',dict(exit_codes=proof_rc,verified_target=verified_target))
-        obj=status(state,run_id,f'batch-{i:02}-verified' if not any(proof_rc.values()) else f'batch-{i:02}-proof-error')
+        write(batch/'verification.json',dict(exit_codes=proof_rc,verified_target=verified_target,pending_traces=len(read(pending)) if pending.exists() else 0))
+        obj=status(state,run_id,proof_phase_name(f'batch-{i:02}-verified') if not any(proof_rc.values()) else f'batch-{i:02}-proof-error')
         obj['verified_target']=verified_target
         publish_status(state,obj)
         publish(state,f'OMEGA {run_id} batch {i}: preserve Lean proof attempts and reports')

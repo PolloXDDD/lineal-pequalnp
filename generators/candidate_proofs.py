@@ -1,6 +1,6 @@
 """Emit concrete machine tables, cross-check transitions on finite cases,
 and attempt universally quantified candidate obligations. Fail closed."""
-import json, subprocess, re
+import json, subprocess, re, hashlib, os, argparse
 from pathlib import Path
 import sys
 sys.path.insert(0,'synthesis')
@@ -32,7 +32,10 @@ def check(path,src):
     if not ok:print(path.name,log[-1500:],flush=True)
     return ok
 
-def chunked_trace(x,f,claim,header,chunk_size=16):
+class TraceResourceLimit(Exception):
+    pass
+
+def chunked_trace(x,f,claim,header,chunk_size=16,max_segments=128):
     """Prove long runs by composing small kernel-checked transition certificates."""
     bits=encode(f)
     budget=x['c']*len(bits)+x['d']
@@ -79,6 +82,8 @@ def chunked_trace(x,f,claim,header,chunk_size=16):
         return conditions
     prev=0;j=0
     while prev<budget and q>=2 and drift_conditions(q,a,b) is None:
+        if j>=max_segments:
+            raise TraceResourceLimit(f'Exceeded {max_segments} explicit segments; deferred for a larger proof budget')
         k=min(chunk_size,budget-prev)
         for _ in range(k):
             if q<2:break
@@ -144,34 +149,86 @@ theorem trace_match : {claim} := by
     src+=f'theorem trace_match : {claim} := by\n  unfold final\n  rw [budget_eq, encoding_match, {last}] <;> decide\n'
     return src+'#print axioms encoding_match\n#print axioms trace_match\n'
 
+def atomic_json(path,obj):
+    tmp=path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(obj,indent=2)+'\n')
+    os.replace(tmp,path)
+
+def resource_failure(log):
+    # An actual type error or failed equality is not a resource deferral.
+    if log.strip()=='timeout':return True
+    errors=[line for line in log.splitlines() if 'error:' in line]
+    return bool(errors) and all(re.search(r'maximum recursion depth|heartbeat|deterministic timeout|out of memory|stack overflow',line,re.I) for line in errors)
+
+def trace_id(r):
+    return hashlib.sha256(json.dumps(r,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+
+def verify_trace(r,path,header,max_segments=128):
+    x=r['candidate'];f=r['formula'];actual=r['actual']
+    state=1 if actual is True else 0
+    expr=f'(final m {x["c"]} {x["d"]} f).state'
+    claim=f'{expr} ≥ 2' if actual is None else f'{expr} = {state}'
+    bits='['+', '.join(SYMS[b] for b in encode(f))+']'
+    src=header+machine(x)+f'def f : Formula := {formula(f)}\n'
+    src+=f'theorem encoding_match : encode f = {bits} := by decide\n'
+    src+=f'theorem trace_match : {claim} := by decide\n#print axioms encoding_match\n#print axioms trace_match\n'
+    budget=x['c']*len(encode(f))+x['d']
+    method='direct'
+    ok=check(path,src) if budget<=128 else False
+    if not ok:
+        if budget<=128:
+            direct=path.with_name(path.stem+'_direct.lean')
+            direct.write_text(path.read_text())
+            direct.with_suffix('.log').write_text(path.with_suffix('.log').read_text())
+        method='chunked'
+        try:
+            src=chunked_trace(x,f,claim,header,max_segments=max_segments)
+        except TraceResourceLimit as exc:
+            path.with_suffix('.log').write_text(str(exc))
+            return dict(file=path.name,kind='trace',accepted=False,status='pending_resource',method=method,budget=budget,reason=str(exc))
+        ok=check(path,src)
+    log=path.with_suffix('.log').read_text()
+    status='verified' if ok else 'pending_resource' if resource_failure(log) else 'error'
+    return dict(file=path.name,kind='trace',accepted=ok,status=status,method=method,budget=budget,reason='' if ok else log[-1500:])
+
 def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--retry-pending',action='store_true')
+    args=ap.parse_args()
     OUT.mkdir(parents=True,exist_ok=True)
     report=[]
     header='import Omega.Machine\nopen Omega\nset_option maxHeartbeats 400000\n'
+    queue_path=Path('out/pending-traces.json')
+    pending=json.loads(queue_path.read_text()) if queue_path.exists() else {}
+    def record(r,result,origin):
+        key=trace_id(r)
+        result['id']=key
+        report.append(result)
+        if result['status']=='pending_resource':
+            previous=pending.get(key,{})
+            pending[key]=dict(sample=r,origin=previous.get('origin',origin),
+                attempts=previous.get('attempts',0)+1,reason=result['reason'],budget=result['budget'])
+        elif result['accepted']:
+            pending.pop(key,None)
+        atomic_json(queue_path,pending)
+        atomic_json(OUT/'report.json',report)
+    if args.retry_pending and pending:
+        key=min(pending,key=lambda k:(pending[k]['attempts'],k))
+        entry=pending[key]
+        cap=min(1024,128*2**min(entry['attempts'],3))
+        result=verify_trace(entry['sample'],OUT/f'pending_{key[:16]}.lean',header,cap)
+        record(entry['sample'],result,entry['origin'])
     for datafile in sorted(Path('out').glob('machines-*.json')):
         data=json.loads(datafile.read_text())
         for i,r in enumerate(data['rejections'][:16]):
-            x=r['candidate'];f=r['formula'];actual=r['actual']
-            state=1 if actual is True else 0
-            expr=f'(final m {x["c"]} {x["d"]} f).state'
-            claim=f'{expr} ≥ 2' if actual is None else f'{expr} = {state}'
-            bits='['+', '.join(SYMS[b] for b in encode(f))+']'
-            src=header+machine(x)+f'def f : Formula := {formula(f)}\n'
-            src+=f'theorem encoding_match : encode f = {bits} := by decide\n'
-            src+=f'theorem trace_match : {claim} := by decide\n#print axioms encoding_match\n#print axioms trace_match\n'
             path=OUT/f'{datafile.stem}_trace{i}.lean'
-            # Long traces use composition immediately; preserve a failed first attempt.
-            budget=x['c']*len(encode(f))+x['d']
-            method='direct'
-            ok=check(path,src) if budget<=128 else False
-            if not ok:
-                if budget<=128:
-                    direct=path.with_name(path.stem+'_direct.lean')
-                    direct.write_text(path.read_text())
-                    direct.with_suffix('.log').write_text(path.with_suffix('.log').read_text())
-                method='chunked'
-                ok=check(path,chunked_trace(x,f,claim,header))
-            report.append(dict(file=path.name,kind='trace',accepted=ok,method=method,budget=budget))
+            key=trace_id(r)
+            if key in pending:
+                # Preserve the exact obligation; do not spend the normal batch budget on it again.
+                report.append(dict(file=path.name,kind='trace',accepted=False,status='pending_resource',
+                    id=key,budget=pending[key]['budget'],reason='already queued'))
+                continue
+            record(r,verify_trace(r,path,header),dict(shard=datafile.stem,index=i,cursor=data['cursor']))
         for i,x in enumerate(data['survivors'][:8]):
             prefix=header+machine(x)
             c,d=x['c'],x['d']
@@ -193,8 +250,10 @@ def main():
                 src=prefix+''.join(accepted)+f'theorem final_target : Target m := by\n  exact ⟨wf, {c}, {d}, fun f => ⟨terminates f, correct f⟩⟩\n#print axioms final_target\n'
                 path=OUT/f'{datafile.stem}_candidate{i}_FINAL.lean'
                 report.append(dict(file=path.name,kind='target',accepted=check(path,src)))
-    (OUT/'report.json').write_text(json.dumps(report,indent=2))
+    atomic_json(OUT/'report.json',report)
+    atomic_json(queue_path,pending)
+    print('Pending trace obligations:',len(pending),flush=True)
     print('Verified target:',any(r['kind']=='target' and r['accepted'] for r in report))
-    if any(r['kind']=='trace' and not r['accepted'] for r in report):
+    if any(r['kind']=='trace' and r.get('status')=='error' for r in report):
         raise SystemExit('Python/Lean trace check failed')
 if __name__=='__main__':main()
