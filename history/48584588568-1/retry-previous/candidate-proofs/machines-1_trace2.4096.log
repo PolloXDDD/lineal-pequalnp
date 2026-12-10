@@ -1,0 +1,6 @@
+out/candidate-proofs/machines-1_trace2.lean:60:28: error: failed to synthesize
+  Decidable (Drift cfg1)
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+'encoding_match' depends on axioms: [propext]
+'trace_match' depends on axioms: [propext, sorryAx]
