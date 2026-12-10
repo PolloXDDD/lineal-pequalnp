@@ -111,10 +111,11 @@ def main():
     ap.add_argument('--migration-dir',type=Path)
     ap.add_argument('--count',type=int,default=100000)
     ap.add_argument('--rounds',type=int,default=5)
+    ap.add_argument('--minutes',type=int,default=20,help='Stop starting new batches after this many minutes')
     ap.add_argument('--migrate-only',action='store_true')
     a=ap.parse_args()
-    if not (1<=a.count<=100000 and 1<=a.rounds<=10):
-        ap.error('count must be 1..100000 and rounds 1..10')
+    if not (1<=a.count<=100000 and 1<=a.rounds<=300 and 1<=a.minutes<=330):
+        ap.error('count must be 1..100000, rounds 1..300, minutes 1..330')
     state=a.state_dir.resolve()
     migrate(state,a.migration_dir)
     if a.migrate_only:return
@@ -122,7 +123,8 @@ def main():
     run_id=os.getenv('GITHUB_RUN_ID','local')+'-'+os.getenv('GITHUB_RUN_ATTEMPT','1')
     history=state/'history'/run_id
     history.mkdir(parents=True,exist_ok=True)
-    deadline=time.monotonic()+20*60
+    deadline=time.monotonic()+a.minutes*60
+    print(f'Bounded search: up to {a.rounds} batches; no new batches after {a.minutes} minutes',flush=True)
     # Recheck the saved failed batch before advancing; never discard its samples.
     previous=read(state/'progress/status.json')
     if previous.get('verified_target'):
@@ -164,7 +166,9 @@ def main():
             write(batch/f'shard-{seed}-samples.json',after['rejections'])
         return dict(seed=seed,start=before['cursor'],end=after['cursor'],exit_code=rc)
     for i in range(1,a.rounds+1):
-        if time.monotonic()>deadline:break
+        if time.monotonic()>=deadline:
+            print('Time budget reached; last completed checkpoint remains durable',flush=True)
+            break
         batch=history/f'batch-{i:02}'
         batch.mkdir(exist_ok=False)
         # Two concurrent workers on a regular hosted runner; all four shards advance.
