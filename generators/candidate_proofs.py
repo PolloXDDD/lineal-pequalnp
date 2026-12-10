@@ -15,14 +15,21 @@ def machine(x):
     rows=',\n  '.join(f'⟨{n}, {SYMS[a]}, {SYMS[b]}, {DIRS[da+1]}, {DIRS[db+1]}⟩' for n,a,b,da,db in x['table'])
     return f'def m : Machine := ⟨{len(x["table"])//9}, [\n  {rows}]⟩\n'
 def check(path,src):
-    path.write_text(src)
-    try:
-        p=subprocess.run(['lake','env','lean',str(path)],text=True,capture_output=True,timeout=45)
-        log=p.stdout+p.stderr
-        ok=p.returncode==0 and not re.search(r'sorryAx|native_decide|warning:',log)
-    except subprocess.TimeoutExpired:
-        ok=False;log='timeout'
+    # Adaptive refinement of proof resources, never of the mathematical claim.
+    for depth,heartbeats in [(1024,400000),(4096,1600000),(16384,6400000)]:
+        path.write_text(f'set_option maxRecDepth {depth}\n'+src if not src.startswith('import ') else
+            src.replace('set_option maxHeartbeats 400000',f'set_option maxHeartbeats {heartbeats}\nset_option maxRecDepth {depth}',1))
+        try:
+            p=subprocess.run(['lake','env','lean',str(path)],text=True,capture_output=True,timeout=45)
+            log=p.stdout+p.stderr
+            ok=p.returncode==0 and not re.search(r'sorryAx|native_decide|warning:',log)
+        except subprocess.TimeoutExpired:
+            ok=False;log='timeout'
+        path.with_suffix(f'.{depth}.log').write_text(log)
+        if ok:break
+        if not re.search(r'recursion depth|heartbeats|timeout',log,re.I):break
     path.with_suffix('.log').write_text(log)
+    if not ok:print(path.name,log[-1500:],flush=True)
     return ok
 
 def main():
