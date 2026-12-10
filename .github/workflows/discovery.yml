@@ -1,0 +1,29 @@
+name: OMEGA discovery V2
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discover:
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [0, 1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+          test: false
+      - run: lake build +Omega.Machine
+      - run: python3 synthesis/machines.py --seed ${{ matrix.seed }} --count 10000
+      - run: python3 generators/proof_search.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: discovery-${{ matrix.seed }}
+          path: out/
