@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "run": "48489438282-1",
-  "phase": "batch-01-proof-error",
-  "source_commit": "10fc25220e8e754920925877a266c526dd1bed47",
+  "run": "48489762519-1",
+  "phase": "previous-retry-error",
+  "source_commit": "1e899aed8ac5afce2b410c94cfc2b7e175dda6af",
   "shard_count": 4,
   "totals": {
     "cursor": 3360000,
@@ -58,6 +58,6 @@
       "next_indexed_machine": 1680003
     }
   ],
-  "updated_utc": "2026-12-10T06:45:58.361211+00:00",
+  "updated_utc": "2026-12-10T06:49:45.118677+00:00",
   "verified_target": false
 }
