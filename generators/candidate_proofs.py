@@ -63,8 +63,22 @@ def chunked_trace(x,f,claim,header,chunk_size=16):
 '''
     src+=f'def cfg0 : Config := {config(q,a,b)}\n'
     src+='theorem prefix0 : run m 0 (initial inputBits) = cfg0 := by rfl\n'
+    def drift_conditions(q,a,b):
+        # A fixed transition whose scanned symbols never change, moving only
+        # into an empty side of a tape (or staying on an unchanged cell).
+        if q<2:return None
+        nq,wa,wb,da,db=x['table'][(q-2)*9+a[1]*3+b[1]]
+        if nq!=q:return None
+        conditions=[]
+        for label,t,w,d in [('a',a,wa,da),('b',b,wb,db)]:
+            l,h,r=t
+            if d==0 and w==h:continue
+            if d==-1 and not l and h==2:conditions.append((f's.{label}.left = []',f'h{label}empty'))
+            elif d==1 and not r and h==2:conditions.append((f's.{label}.right = []',f'h{label}empty'))
+            else:return None
+        return conditions
     prev=0;j=0
-    while prev<budget and q>=2:
+    while prev<budget and q>=2 and drift_conditions(q,a,b) is None:
         k=min(chunk_size,budget-prev)
         for _ in range(k):
             if q<2:break
@@ -80,6 +94,33 @@ def chunked_trace(x,f,claim,header,chunk_size=16):
     _ = cfg{j} := segment{j}
 '''
         prev=n
+    if prev<budget and q>=2:
+        remaining=budget-prev
+        conditions=drift_conditions(q,a,b)
+        assert conditions is not None
+        parts=[(f's.state = {q}','hq'),(f's.a.head = {SYMS[a[1]]}','ha'),(f's.b.head = {SYMS[b[1]]}','hb')]+conditions
+        predicate=' ∧ '.join(p for p,_ in parts)
+        names=[n for _,n in parts]
+        src+=f'def Drift (s : Config) : Prop := {predicate}\n'
+        src+='theorem drift_step (s : Config) (hs : Drift s) : Drift (step m s) := by\n'
+        src+='  rcases hs with ⟨'+', '.join(names)+'⟩\n'
+        src+='  simp [Drift, step, m, Sym.idx, Tape.move, '+', '.join(names)+']\n'
+        src+='''theorem drift_run (n : Nat) (s : Config) (hs : Drift s) : Drift (run m n s) := by
+  induction n generalizing s with
+  | zero => exact hs
+  | succ n ih => exact ih (step m s) (drift_step s hs)
+'''
+        src+=f'''theorem suffix_state : (run m {remaining} cfg{j}).state = {q} := by
+  have h : Drift cfg{j} := by decide
+  exact (drift_run {remaining} cfg{j} h).1
+theorem trace_match : {claim} := by
+  unfold final
+  rw [budget_eq, encoding_match]
+  have h : run m {budget} (initial inputBits) = run m {remaining} cfg{j} :=
+    (trace_run_add m {prev} {remaining} _).trans (congrArg (run m {remaining}) prefix{j})
+  rw [h, suffix_state] <;> decide
+'''
+        return src+'#print axioms encoding_match\n#print axioms trace_match\n'
     if prev<budget:
         remaining=budget-prev
         src+='''theorem trace_stable (m : Machine) (s : Config) (h : s.state < 2) (n : Nat) :
