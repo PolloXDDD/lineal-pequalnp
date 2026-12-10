@@ -1,9 +1,13 @@
-name: OMEGA persistent discovery V4
+name: OMEGA persistent discovery V4.1
 on:
   push:
     branches: [main]
     paths:
       - '.github/workflows/discovery.yml'
+      - 'Omega/**'
+      - 'synthesis/**'
+      - 'generators/**'
+      - 'scripts/**'
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
