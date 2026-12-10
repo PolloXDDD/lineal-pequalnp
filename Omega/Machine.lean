@@ -28,7 +28,7 @@ structure Machine where
   rules : List Rule
 def WellFormed (m : Machine) : Prop :=
   0 < m.states ∧ m.rules.length = m.states * 9 ∧
-    ∀ r ∈ m.rules, r.next < m.states + 2
+    m.rules.all (fun r => decide (r.next < m.states + 2)) = true
 def step (m : Machine) (s : Config) : Config :=
   if s.state < 2 then s else
     let r := m.rules[(s.state-2)*9+s.a.head.idx*3+s.b.head.idx]?.getD default
