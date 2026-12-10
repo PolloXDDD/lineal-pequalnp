@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "run": "48489438282-1",
-  "phase": "batch-01-search",
+  "phase": "batch-01-proof-error",
   "source_commit": "10fc25220e8e754920925877a266c526dd1bed47",
   "shard_count": 4,
   "totals": {
@@ -58,5 +58,6 @@
       "next_indexed_machine": 1680003
     }
   ],
-  "updated_utc": "2026-12-10T06:42:24.727593+00:00"
+  "updated_utc": "2026-12-10T06:45:58.361211+00:00",
+  "verified_target": false
 }
