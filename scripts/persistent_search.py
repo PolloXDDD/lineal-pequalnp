@@ -109,6 +109,25 @@ def main():
     history=state/'history'/run_id
     history.mkdir(parents=True,exist_ok=True)
     deadline=time.monotonic()+20*60
+    # Recheck the saved failed batch before advancing; never discard its samples.
+    previous=read(state/'progress/status.json')
+    if previous['phase'].endswith(('-proof-error','-search','-retry-error')):
+        retry=history/'retry-previous'
+        retry.mkdir(exist_ok=False)
+        for seed in range(SHARDS):
+            src=state/'progress'/f'machines-{seed}.json'
+            shutil.copy2(src,out/src.name)
+        rc=run_command([sys.executable,'generators/candidate_proofs.py'],retry/'candidate_proofs.log',360)
+        folder=out/'candidate-proofs'
+        if folder.exists():shutil.copytree(folder,retry/'candidate-proofs')
+        write(retry/'verification.json',dict(exit_code=rc,previous=previous))
+        obj=status(state,run_id,'previous-retry-verified' if rc==0 else 'previous-retry-error')
+        report=folder/'report.json'
+        obj['verified_target']=rc==0 and report.exists() and any(x['kind']=='target' and x['accepted'] for x in read(report))
+        write(state/'progress/status.json',obj)
+        publish(state,f'OMEGA {run_id}: recheck prior proof failure without advancing cursors')
+        if rc:raise SystemExit('Previous proof failure still unresolved; checkpoint preserved')
+        if obj['verified_target']:return
     def worker(seed,batch):
         src=state/'progress'/f'machines-{seed}.json'
         dest=out/src.name
@@ -151,7 +170,7 @@ def main():
         proof_rc={}
         for script in ('proof_search','invariants','candidate_proofs'):
             proof_rc[script]=run_command([sys.executable,f'generators/{script}.py'],
-                batch/f'{script}.log',180)
+                batch/f'{script}.log',360 if script=='candidate_proofs' else 180)
         for name in ('proofs','invariants','candidate-proofs'):
             folder=out/name
             if folder.exists():shutil.copytree(folder,batch/name)
