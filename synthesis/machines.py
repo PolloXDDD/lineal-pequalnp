@@ -60,13 +60,31 @@ def main():
     p.add_argument('--count',type=int,default=10000)
     p.add_argument('--shards',type=int,default=4)
     p.add_argument('--resume',action='store_true')
+    p.add_argument('--require-checkpoint',action='store_true')
+    p.add_argument('--fresh-samples',action='store_true')
     a=p.parse_args();rng=random.Random(a.seed)
     Path('out').mkdir(exist_ok=True); path=Path(f'out/machines-{a.seed}.json')
+    if a.require_checkpoint and (not a.resume or not path.is_file()):
+        raise SystemExit(f'Missing required checkpoint: {path}')
     data=json.loads(path.read_text()) if a.resume and path.exists() else dict(
       cursor=0, corpus=[[[],True],[[[]],False],[[[1],[-1]],False],[[[1]],True]],
       elite=[],survivors=[],tested=0,wrong=0,budget_exceeded=0,skipped=0,rejections=[])
-    corpus=data['corpus']; rng.seed(a.seed+data['cursor']*100003)
+    if data.get('seed',a.seed)!=a.seed or data.get('shards',a.shards)!=a.shards:
+        raise SystemExit('Checkpoint shard identity mismatch')
+    data['seed']=a.seed; data['shards']=a.shards
+    if data['cursor'] != data['tested']+data['skipped']:
+        raise SystemExit('Invalid cursor/counter relationship')
+    def tuples(x):
+        return tuple(map(tuples,x)) if isinstance(x,list) else x
+    if 'rng_state' in data:
+        rng.setstate(tuples(data['rng_state']))
+    else:
+        rng.seed(a.seed+data['cursor']*100003)
+    if a.fresh_samples: data['rejections']=[]
+    data.setdefault('survivors_total',len(data['survivors']))
+    corpus=data['corpus']
     def save():
+        data['rng_state']=rng.getstate()
         tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(data));os.replace(tmp,path)
     for _ in range(a.count):
         i=data['cursor'];data['cursor']+=1
@@ -96,7 +114,8 @@ def main():
                     failure=(f,y,v,t);corpus.insert(0,[f,y]);break
                 score+=1
         if failure is None:
-            if len(data['survivors'])<32:data['survivors'].append(x)
+            data['survivors_total']+=1
+            data['survivors'].append(x)
         else:
             f,y,v,t=failure
             data['budget_exceeded' if v is None else 'wrong']+=1
