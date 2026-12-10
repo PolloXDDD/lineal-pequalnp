@@ -1,4 +1,4 @@
-name: OMEGA persistent discovery V4.2
+name: OMEGA persistent discovery V4.3
 on:
   push:
     branches: [main]
@@ -17,8 +17,12 @@ on:
         default: '100000'
         type: string
       rounds:
-        description: Batches per run (1-10)
-        default: '5'
+        description: Batches per run (1-300)
+        default: '30'
+        type: string
+      minutes:
+        description: Search window in minutes (1-330); extended runs require appropriate compute allowance
+        default: '35'
         type: string
 permissions:
   contents: write
@@ -29,10 +33,11 @@ concurrency:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 360 || 60 }}
     env:
       COUNT: ${{ inputs.count || '100000' }}
-      ROUNDS: ${{ inputs.rounds || '5' }}
+      ROUNDS: ${{ inputs.rounds || '30' }}
+      MINUTES: ${{ inputs.minutes || '35' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,7 +72,7 @@ jobs:
           lake update
           lake build
       - name: Search, checkpoint and verify continuously in bounded batches
-        run: python3 scripts/persistent_search.py --state-dir "$STATE_DIR" --count "$COUNT" --rounds "$ROUNDS"
+        run: python3 scripts/persistent_search.py --state-dir "$STATE_DIR" --count "$COUNT" --rounds "$ROUNDS" --minutes "$MINUTES"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
