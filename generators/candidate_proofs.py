@@ -103,7 +103,7 @@ def chunked_trace(x,f,claim,header,chunk_size=16):
         names=[n for _,n in parts]
         src+=f'def Drift (s : Config) : Prop := {predicate}\n'
         src+='theorem drift_step (s : Config) (hs : Drift s) : Drift (step m s) := by\n'
-        src+='  rcases hs with ⟨'+', '.join(names)+'⟩\n'
+        src+='  unfold Drift at hs\n  rcases hs with ⟨'+', '.join(names)+'⟩\n'
         src+='  simp [Drift, step, m, Sym.idx, Tape.move, '+', '.join(names)+']\n'
         src+='''theorem drift_run (n : Nat) (s : Config) (hs : Drift s) : Drift (run m n s) := by
   induction n generalizing s with
@@ -111,8 +111,12 @@ def chunked_trace(x,f,claim,header,chunk_size=16):
   | succ n ih => exact ih (step m s) (drift_step s hs)
 '''
         src+=f'''theorem suffix_state : (run m {remaining} cfg{j}).state = {q} := by
-  have h : Drift cfg{j} := by decide
-  exact (drift_run {remaining} cfg{j} h).1
+  have h : Drift cfg{j} := by
+    unfold Drift
+    decide
+  have hh := drift_run {remaining} cfg{j} h
+  unfold Drift at hh
+  exact hh.1
 theorem trace_match : {claim} := by
   unfold final
   rw [budget_eq, encoding_match]
