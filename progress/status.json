@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "run": "48478092137-1",
-  "phase": "batch-05-search",
+  "phase": "batch-05-verified",
   "source_commit": "a051b9061c458197ff4b1c725a9723c7978c2195",
   "shard_count": 4,
   "totals": {
@@ -57,5 +57,6 @@
       "counterexamples": 15,
       "next_indexed_machine": 1480003
     }
-  ]
+  ],
+  "verified_target": false
 }
