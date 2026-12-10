@@ -1,1 +1,1 @@
-import Omega.Spec
+import Omega.Machine
