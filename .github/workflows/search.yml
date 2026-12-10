@@ -1,8 +1,5 @@
-name: Bounded CEGIS and Lean certificates
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+name: Legacy finite CEGIS certificates
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
@@ -11,10 +8,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: leanprover/lean-action@v1
-        with:
-          build: true
-          test: false
+      - run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake update && lake build
       - run: python3 synthesis/cegis.py --rounds 1000
       - run: python3 generators/certificates.py
       - run: lake env lean Omega/Generated.lean
