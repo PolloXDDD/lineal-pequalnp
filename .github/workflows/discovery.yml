@@ -46,6 +46,7 @@ jobs:
           lake update
           lake build
       - run: python3 generators/proof_search.py
+      - run: python3 generators/invariants.py
       - run: python3 generators/candidate_proofs.py
       - uses: actions/upload-artifact@v4
         if: always()
