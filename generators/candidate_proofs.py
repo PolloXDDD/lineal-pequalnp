@@ -64,7 +64,7 @@ def chunked_trace(x,f,claim,header,chunk_size=16):
     src+=f'def cfg0 : Config := {config(q,a,b)}\n'
     src+='theorem prefix0 : run m 0 (initial inputBits) = cfg0 := by rfl\n'
     prev=0;j=0
-    while prev<budget:
+    while prev<budget and q>=2:
         k=min(chunk_size,budget-prev)
         for _ in range(k):
             if q<2:break
@@ -80,7 +80,23 @@ def chunked_trace(x,f,claim,header,chunk_size=16):
     _ = cfg{j} := segment{j}
 '''
         prev=n
-    src+=f'theorem trace_match : {claim} := by\n  unfold final\n  rw [budget_eq, encoding_match, prefix{j}] <;> decide\n'
+    if prev<budget:
+        remaining=budget-prev
+        src+='''theorem trace_stable (m : Machine) (s : Config) (h : s.state < 2) (n : Nat) :
+    run m n s = s := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simpa [run, step, h] using ih
+'''
+        src+=f'''theorem full_prefix : run m {budget} (initial inputBits) = cfg{j} := by
+  calc
+    run m {budget} (initial inputBits) = run m {remaining} (run m {prev} (initial inputBits)) := trace_run_add m {prev} {remaining} _
+    _ = run m {remaining} cfg{j} := congrArg (run m {remaining}) prefix{j}
+    _ = cfg{j} := trace_stable m cfg{j} (by decide) {remaining}
+'''
+        last='full_prefix'
+    else:last=f'prefix{j}'
+    src+=f'theorem trace_match : {claim} := by\n  unfold final\n  rw [budget_eq, encoding_match, {last}] <;> decide\n'
     return src+'#print axioms encoding_match\n#print axioms trace_match\n'
 
 def main():
