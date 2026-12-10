@@ -32,6 +32,57 @@ def check(path,src):
     if not ok:print(path.name,log[-1500:],flush=True)
     return ok
 
+def chunked_trace(x,f,claim,header,chunk_size=16):
+    """Prove long runs by composing small kernel-checked transition certificates."""
+    bits=encode(f)
+    budget=x['c']*len(bits)+x['d']
+    def symbols(seq):
+        return '['+', '.join(SYMS[v] for v in seq)+']'
+    def tape(t):
+        l,h,r=t
+        return f'⟨{symbols(l)}, {SYMS[h]}, {symbols(r)}⟩'
+    def config(q,a,b):
+        return f'⟨{q}, {tape(a)}, {tape(b)}⟩'
+    def move(t,w,d):
+        l,h,r=t
+        if d==0:return (l,w,r)
+        if d==-1:return (l[1:],l[0] if l else 2,[w]+r)
+        return ([w]+l,r[0] if r else 2,r[1:])
+    q=2
+    a=([],bits[0] if bits else 2,bits[1:])
+    b=([],2,[])
+    src=header+machine(x)+f'def f : Formula := {formula(f)}\n'
+    src+=f'def inputBits : List Sym := {symbols(bits)}\n'
+    src+='theorem encoding_match : encode f = inputBits := by decide\n'
+    src+=f'theorem budget_eq : {x["c"]} * (encode f).length + {x["d"]} = {budget} := by decide\n'
+    src+='''theorem trace_run_add (m : Machine) (a b : Nat) (s : Config) :
+    run m (a+b) s = run m b (run m a s) := by
+  induction a generalizing s with
+  | zero => simp [run]
+  | succ a ih => simpa [Nat.succ_add, run] using ih (step m s)
+'''
+    src+=f'def cfg0 : Config := {config(q,a,b)}\n'
+    src+='theorem prefix0 : run m 0 (initial inputBits) = cfg0 := by rfl\n'
+    prev=0;j=0
+    while prev<budget:
+        k=min(chunk_size,budget-prev)
+        for _ in range(k):
+            if q<2:break
+            q,wa,wb,da,db=x['table'][(q-2)*9+a[1]*3+b[1]]
+            a=move(a,wa,da);b=move(b,wb,db)
+        n=prev+k;j+=1
+        src+=f'def cfg{j} : Config := {config(q,a,b)}\n'
+        src+=f'theorem segment{j} : run m {k} cfg{j-1} = cfg{j} := by rfl\n'
+        src+=f'''theorem prefix{j} : run m {n} (initial inputBits) = cfg{j} := by
+  calc
+    run m {n} (initial inputBits) = run m {k} (run m {prev} (initial inputBits)) := trace_run_add m {prev} {k} _
+    _ = run m {k} cfg{j-1} := congrArg (run m {k}) prefix{j-1}
+    _ = cfg{j} := segment{j}
+'''
+        prev=n
+    src+=f'theorem trace_match : {claim} := by\n  unfold final\n  rw [budget_eq, encoding_match, prefix{j}] <;> decide\n'
+    return src+'#print axioms encoding_match\n#print axioms trace_match\n'
+
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     report=[]
@@ -48,7 +99,18 @@ def main():
             src+=f'theorem encoding_match : encode f = {bits} := by decide\n'
             src+=f'theorem trace_match : {claim} := by decide\n#print axioms encoding_match\n#print axioms trace_match\n'
             path=OUT/f'{datafile.stem}_trace{i}.lean'
-            report.append(dict(file=path.name,kind='trace',accepted=check(path,src)))
+            # Long traces use composition immediately; preserve a failed first attempt.
+            budget=x['c']*len(encode(f))+x['d']
+            method='direct'
+            ok=check(path,src) if budget<=128 else False
+            if not ok:
+                if budget<=128:
+                    direct=path.with_name(path.stem+'_direct.lean')
+                    direct.write_text(path.read_text())
+                    direct.with_suffix('.log').write_text(path.with_suffix('.log').read_text())
+                method='chunked'
+                ok=check(path,chunked_trace(x,f,claim,header))
+            report.append(dict(file=path.name,kind='trace',accepted=ok,method=method,budget=budget))
         for i,x in enumerate(data['survivors'][:8]):
             prefix=header+machine(x)
             c,d=x['c'],x['d']
