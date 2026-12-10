@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 
 SHARDS=4
 KEYS=('cursor','tested','wrong','budget_exceeded','skipped','survivors_total')
@@ -45,6 +46,19 @@ def validate(d,seed):
     assert d['tested']==d['wrong']+d['budget_exceeded']+d['survivors_total']
     return d
 
+def publish_status(state,obj):
+    obj['updated_utc']=datetime.now(timezone.utc).isoformat()
+    write(state/'progress/status.json',obj)
+    t=obj['totals']
+    lines=['# OMEGA — live research progress','',f"Updated (UTC): {obj['updated_utc']}",f"Run: {obj['run']} | Phase: {obj['phase']}",'', '| Metric | Cumulative |','|---|---:|']
+    for label,k in [('Iterations','cursor'),('Evaluated candidates','tested'),('Wrong answers','wrong'),('Budget exceeded','budget_exceeded'),('Skipped indices','skipped'),('Empirical survivors','survivors_total')]:
+        lines.append(f'| {label} | {t[k]:,} |')
+    lines.extend(['',f"Verified candidate target: {obj.get('verified_target',False)}",'','| Shard | Cursor | Next indexed machine |','|---|---:|---:|'])
+    for x in obj['shards']:
+        lines.append(f"| {x['seed']} | {x['cursor']:,} | {x['next_indexed_machine']:,} |")
+    lines.extend(['','Finite tests and certified auxiliary lemmas do not establish P=NP.','[Full history](../history)',''])
+    p=state/'progress/REPORT.md'; tmp=p.with_suffix('.tmp'); tmp.write_text('\n'.join(lines)); os.replace(tmp,p)
+
 def status(state,run,phase):
     shards=[]
     for seed in range(SHARDS):
@@ -55,7 +69,7 @@ def status(state,run,phase):
     totals={k:sum(x[k] for x in shards) for k in KEYS}
     obj=dict(schema=1,run=run,phase=phase,source_commit=os.getenv('GITHUB_SHA','local'),
              shard_count=SHARDS,totals=totals,shards=shards)
-    write(state/'progress/status.json',obj)
+    publish_status(state,obj)
     print('PROGRESS',json.dumps(obj),flush=True)
     return obj
 
@@ -111,6 +125,9 @@ def main():
     deadline=time.monotonic()+20*60
     # Recheck the saved failed batch before advancing; never discard its samples.
     previous=read(state/'progress/status.json')
+    if previous.get('verified_target'):
+        print('Verified candidate already archived; paused for independent audit.',flush=True)
+        return
     if previous['phase'].endswith(('-proof-error','-search','-retry-error')):
         retry=history/'retry-previous'
         retry.mkdir(exist_ok=False)
@@ -124,7 +141,7 @@ def main():
         obj=status(state,run_id,'previous-retry-verified' if rc==0 else 'previous-retry-error')
         report=folder/'report.json'
         obj['verified_target']=rc==0 and report.exists() and any(x['kind']=='target' and x['accepted'] for x in read(report))
-        write(state/'progress/status.json',obj)
+        publish_status(state,obj)
         publish(state,f'OMEGA {run_id}: recheck prior proof failure without advancing cursors')
         if rc:raise SystemExit('Previous proof failure still unresolved; checkpoint preserved')
         if obj['verified_target']:return
@@ -181,7 +198,7 @@ def main():
         write(batch/'verification.json',dict(exit_codes=proof_rc,verified_target=verified_target))
         obj=status(state,run_id,f'batch-{i:02}-verified' if not any(proof_rc.values()) else f'batch-{i:02}-proof-error')
         obj['verified_target']=verified_target
-        write(state/'progress/status.json',obj)
+        publish_status(state,obj)
         publish(state,f'OMEGA {run_id} batch {i}: preserve Lean proof attempts and reports')
         if any(proof_rc.values()):raise SystemExit('Proof phase failed; all completed work preserved')
         if verified_target:
