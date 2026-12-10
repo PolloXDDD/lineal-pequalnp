@@ -1,12 +1,19 @@
-"""Bounded enumeration of two-tape machines, with adaptive counterexamples.
-Encoding: unary variable index, sign, clause delimiter, all binary.
-No survivor is a theorem."""
-import argparse,itertools,json,random
+"""Fair finite-table search with adaptive corpus, mutation and resumable checkpoints.
+Budget rejection applies only to (machine,c,d), not to all possible linear bounds."""
+import argparse, itertools, json, random, math, os
 from pathlib import Path
 from cegis import sat
 
 def encode(f):
-    return [1]+[b for c in f for x in c for b in ([1]*abs(x)+[0,int(x>0)])+[0]]+[0]
+    out=[]
+    for clause in f:
+        out.append(1)
+        for x in clause:
+            n=abs(x)-1
+            k=max(1,n.bit_length())
+            out.extend([1,int(x>0)]+[1]*k+[0]+[(n>>i)&1 for i in range(k)])
+        out.append(0)
+    return out+[0]
 
 def simulate(table,bits,budget):
     tapes=[dict(enumerate(bits)),{}]; heads=[0,0]; state=2
@@ -19,32 +26,84 @@ def simulate(table,bits,budget):
             tapes[j][heads[j]]=w;heads[j]+=d
     return None,budget
 
+def unpair(z):
+    w=(math.isqrt(8*z+1)-1)//2
+    b=z-w*(w+1)//2
+    return w-b,b
+
+def decode(index):
+    ns,z=unpair(index); c,z=unpair(z); d,code=unpair(z)
+    ns+=1
+    # Restrict resources per run; skipped indices remain visible.
+    if ns>32 or c>256 or d>256:return None
+    base=(ns+2)*81
+    if code>=base**(ns*9):return None
+    table=[]
+    for _ in range(ns*9):
+        code,q=divmod(code,base)
+        q,db=divmod(q,3);q,da=divmod(q,3)
+        q,wb=divmod(q,3);q,wa=divmod(q,3)
+        table.append([q,wa,wb,da-1,db-1])
+    return dict(table=table,c=c,d=d)
+
+def random_rule(rng,n):
+    return [rng.randrange(n+2),rng.randrange(3),rng.randrange(3),rng.randint(-1,1),rng.randint(-1,1)]
+
+def random_formula(rng):
+    n=rng.randint(1,7)
+    return [[rng.choice([-1,1])*rng.randint(1,n) for _ in range(rng.randint(0,3))]
+            for _ in range(rng.randint(0,25))]
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--seed',type=int,default=0)
-    p.add_argument('--count',type=int,default=2000)
-    p.add_argument('--states',type=int,default=2)
+    p.add_argument('--count',type=int,default=10000)
+    p.add_argument('--shards',type=int,default=4)
+    p.add_argument('--resume',action='store_true')
     a=p.parse_args();rng=random.Random(a.seed)
-    corpus=[([],True),([[]],False),([[1],[-1]],False),([[1]],True)]
-    survivors=[]; rejected=0; timeout=0
-    for i in range(a.count):
-        table=[[rng.randrange(a.states+2),rng.randrange(3),rng.randrange(3),rng.randint(-1,1),rng.randint(-1,1)] for _ in range(a.states*9)]
-        def check(f,y):
-            bits=encode(f);v,t=simulate(table,bits,8*len(bits)+8)
-            return v==y,v
-        for f,y in corpus:
-            ok,v=check(f,y)
-            if not ok:break
+    Path('out').mkdir(exist_ok=True); path=Path(f'out/machines-{a.seed}.json')
+    data=json.loads(path.read_text()) if a.resume and path.exists() else dict(
+      cursor=0, corpus=[[[],True],[[[]],False],[[[1],[-1]],False],[[[1]],True]],
+      elite=[],survivors=[],tested=0,wrong=0,budget_exceeded=0,skipped=0,rejections=[])
+    corpus=data['corpus']; rng.seed(a.seed+data['cursor']*100003)
+    def save():
+        tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(data));os.replace(tmp,path)
+    for _ in range(a.count):
+        i=data['cursor'];data['cursor']+=1
+        if i%2==0:
+            x=decode((i//2)*a.shards+a.seed)
+            if x is None:data['skipped']+=1;continue
+        elif data['elite'] and rng.random()<.8:
+            parent=rng.choice(data['elite'])[1]
+            x=dict(table=[r[:] for r in parent['table']],c=parent['c'],d=parent['d'])
+            n=len(x['table'])//9
+            x['table'][rng.randrange(n*9)]=random_rule(rng,n)
+            if rng.random()<.15:x['c']=rng.randint(1,32);x['d']=rng.randint(0,32)
         else:
-            for _ in range(30):
-                n=rng.randint(1,5)
-                f=[[rng.choice([-1,1])*rng.randint(1,n) for _ in range(rng.randint(1,3))] for _ in range(rng.randint(0,12))]
-                y=sat(f);ok,v=check(f,y)
-                if not ok:
-                    corpus.append((f,y));break
-            else:
-                survivors.append(table);continue
-        rejected+=1;timeout+=v is None
-    Path('out').mkdir(exist_ok=True)
-    Path(f'out/machines-{a.seed}.json').write_text(json.dumps(dict(seed=a.seed,states=a.states,rejected=rejected,timeouts=timeout,survivors=survivors,corpus=corpus),indent=2))
+            n=rng.randint(1,6)
+            x=dict(table=[random_rule(rng,n) for _ in range(n*9)],c=8,d=8)
+        data['tested']+=1
+        score=0; failure=None
+        for f,y in corpus:
+            bits=encode(f);v,t=simulate(x['table'],bits,x['c']*len(bits)+x['d'])
+            if v!=y:failure=(f,y,v,t);break
+            score+=1
+        if failure is None:
+            for j in range(64):
+                f=random_formula(rng);y=sat(f);bits=encode(f)
+                v,t=simulate(x['table'],bits,x['c']*len(bits)+x['d'])
+                if v!=y:
+                    failure=(f,y,v,t);corpus.insert(0,[f,y]);break
+                score+=1
+        if failure is None:
+            if len(data['survivors'])<32:data['survivors'].append(x)
+        else:
+            f,y,v,t=failure
+            data['budget_exceeded' if v is None else 'wrong']+=1
+            if len(data['rejections'])<64:data['rejections'].append(dict(candidate=x,formula=f,expected=y,actual=v,steps=t))
+        data['elite'].append([score,x]);data['elite'].sort(key=lambda z:z[0],reverse=True)
+        del data['elite'][16:]
+        if i%500==0:save()
+    save()
+    print({k:data[k] for k in ('cursor','tested','wrong','budget_exceeded','skipped')}, 'survivors',len(data['survivors']))
 if __name__=='__main__':main()
