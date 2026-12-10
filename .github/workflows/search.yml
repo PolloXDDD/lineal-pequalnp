@@ -1,0 +1,27 @@
+name: Bounded CEGIS and Lean certificates
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+          test: false
+      - run: python3 synthesis/cegis.py --rounds 1000
+      - run: python3 generators/certificates.py
+      - run: lake env lean Omega/Generated.lean
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: certificates
+          path: |
+            out/
+            Omega/Generated.lean
