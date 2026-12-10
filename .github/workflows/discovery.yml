@@ -1,53 +1,72 @@
-name: OMEGA discovery V3
+name: OMEGA persistent discovery V4
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/discovery.yml'
+  schedule:
+    - cron: '17 */6 * * *'
   workflow_dispatch:
     inputs:
       count:
-        description: Candidate iterations per shard
-        default: '10000'
+        description: Iterations per shard per batch (1-100000)
+        default: '100000'
+        type: string
+      rounds:
+        description: Batches per run (1-10)
+        default: '5'
         type: string
 permissions:
-  contents: read
+  contents: write
+  actions: read
 concurrency:
-  group: omega-v3-${{ github.ref }}
+  group: omega-persistent-progress
   cancel-in-progress: false
 jobs:
   discover:
-    strategy:
-      fail-fast: false
-      matrix:
-        seed: [0, 1, 2, 3]
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      STATE_DIR: ${{ runner.temp }}/omega-progress
+      MIGRATION_DIR: ${{ runner.temp }}/omega-migration
+      COUNT: ${{ inputs.count || '100000' }}
+      ROUNDS: ${{ inputs.rounds || '5' }}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m unittest discover -s synthesis -p 'test_*.py'
-      - uses: actions/cache/restore@v4
         with:
-          path: out/machines-${{ matrix.seed }}.json
-          key: omega-v3-${{ matrix.seed }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: omega-v3-${{ matrix.seed }}-
-      - run: python3 synthesis/machines.py --seed ${{ matrix.seed }} --count "$COUNT" --resume
+          persist-credentials: true
+      - name: Test search engine
+        run: python3 -m unittest discover -s synthesis -p 'test_*.py'
+      - name: Open durable progress branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin refs/heads/progress:refs/remotes/origin/progress
+          git worktree add --detach "$STATE_DIR" refs/remotes/origin/progress
+      - name: Migrate previous verified run if necessary
         env:
-          COUNT: ${{ inputs.count || '10000' }}
-      - uses: actions/cache/save@v4
-        if: success()
-        with:
-          path: out/machines-${{ matrix.seed }}.json
-          key: omega-v3-${{ matrix.seed }}-${{ github.run_id }}-${{ github.run_attempt }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f "$STATE_DIR/progress/status.json" ]; then
+            gh run download 48471018604 --repo "$GITHUB_REPOSITORY" --dir "$MIGRATION_DIR"
+          fi
+          python3 scripts/persistent_search.py --state-dir "$STATE_DIR" --migration-dir "$MIGRATION_DIR" --migrate-only
       - name: Install Lean
         run: |
           curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - run: |
+      - name: Build formal model
+        run: |
           lean --version
           lake update
           lake build
-      - run: python3 generators/proof_search.py
-      - run: python3 generators/invariants.py
-      - run: python3 generators/candidate_proofs.py
+      - name: Search, checkpoint and verify continuously in bounded batches
+        run: python3 scripts/persistent_search.py --state-dir "$STATE_DIR" --count "$COUNT" --rounds "$ROUNDS"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: discovery-${{ matrix.seed }}
-          path: out/
+          name: latest-run-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            out/
+            ${{ env.STATE_DIR }}/progress/status.json
+          if-no-files-found: warn
