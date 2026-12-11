@@ -1,0 +1,118 @@
+import Omega.Machine
+open Omega
+set_option maxHeartbeats 400000
+set_option maxRecDepth 1024
+def m : Machine := ⟨5, [
+  ⟨4, .one, .zero, .stay, .left⟩,
+  ⟨6, .one, .one, .right, .left⟩,
+  ⟨2, .one, .one, .stay, .left⟩,
+  ⟨6, .zero, .zero, .stay, .stay⟩,
+  ⟨4, .zero, .zero, .right, .left⟩,
+  ⟨3, .zero, .one, .right, .right⟩,
+  ⟨0, .blank, .blank, .right, .left⟩,
+  ⟨0, .one, .blank, .right, .right⟩,
+  ⟨3, .blank, .blank, .right, .left⟩,
+  ⟨6, .zero, .blank, .right, .left⟩,
+  ⟨4, .one, .zero, .left, .stay⟩,
+  ⟨4, .one, .zero, .right, .stay⟩,
+  ⟨0, .one, .one, .left, .stay⟩,
+  ⟨2, .one, .blank, .stay, .right⟩,
+  ⟨6, .zero, .blank, .right, .stay⟩,
+  ⟨6, .zero, .blank, .left, .left⟩,
+  ⟨3, .blank, .blank, .stay, .left⟩,
+  ⟨3, .one, .one, .stay, .stay⟩,
+  ⟨5, .zero, .blank, .stay, .right⟩,
+  ⟨0, .one, .zero, .left, .right⟩,
+  ⟨1, .blank, .blank, .right, .left⟩,
+  ⟨2, .one, .zero, .right, .right⟩,
+  ⟨2, .zero, .zero, .left, .stay⟩,
+  ⟨2, .one, .blank, .left, .left⟩,
+  ⟨3, .blank, .blank, .stay, .right⟩,
+  ⟨0, .zero, .one, .left, .right⟩,
+  ⟨3, .blank, .zero, .left, .left⟩,
+  ⟨4, .one, .zero, .stay, .stay⟩,
+  ⟨2, .one, .one, .left, .left⟩,
+  ⟨3, .blank, .one, .right, .left⟩,
+  ⟨4, .blank, .blank, .left, .right⟩,
+  ⟨6, .one, .zero, .left, .left⟩,
+  ⟨6, .zero, .one, .stay, .right⟩,
+  ⟨6, .one, .zero, .right, .right⟩,
+  ⟨4, .zero, .one, .left, .right⟩,
+  ⟨3, .zero, .zero, .left, .left⟩,
+  ⟨6, .zero, .blank, .stay, .left⟩,
+  ⟨5, .blank, .zero, .stay, .stay⟩,
+  ⟨5, .one, .one, .stay, .left⟩,
+  ⟨5, .zero, .zero, .stay, .right⟩,
+  ⟨3, .one, .zero, .left, .stay⟩,
+  ⟨2, .zero, .zero, .right, .right⟩,
+  ⟨2, .blank, .zero, .stay, .stay⟩,
+  ⟨4, .blank, .blank, .right, .left⟩,
+  ⟨4, .zero, .one, .left, .right⟩]⟩
+def f : Formula := [[(2, false), (0, false), (4, true)], [(4, true), (1, false)], [(0, false)], [(4, true), (4, true)], [(0, false)], [(0, true), (2, false)]]
+def inputBits : List Sym := [.one, .one, .zero, .one, .one, .zero, .zero, .one, .one, .zero, .one, .zero, .zero, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .one, .zero, .one, .zero, .one, .zero, .one, .one, .zero, .one, .zero, .zero, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .zero, .one, .one, .zero, .one, .zero, .zero, .zero, .one, .one, .one, .one, .zero, .zero, .one, .zero, .one, .one, .zero, .zero, .one, .zero, .zero]
+theorem encoding_match : encode f = inputBits := by decide
+theorem budget_eq : 24 * (encode f).length + 1 = 2113 := by decide
+theorem trace_run_add (m : Machine) (a b : Nat) (s : Config) :
+    run m (a+b) s = run m b (run m a s) := by
+  induction a generalizing s with
+  | zero => simp [run]
+  | succ a ih => simpa [Nat.succ_add, run] using ih (step m s)
+def cfg0 : Config := ⟨2, ⟨[], .one, [.one, .zero, .one, .one, .zero, .zero, .one, .one, .zero, .one, .zero, .zero, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .one, .zero, .one, .zero, .one, .zero, .one, .one, .zero, .one, .zero, .zero, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .zero, .one, .one, .zero, .one, .zero, .zero, .zero, .one, .one, .one, .one, .zero, .zero, .one, .zero, .one, .one, .zero, .zero, .one, .zero, .zero]⟩, ⟨[], .blank, []⟩⟩
+theorem prefix0 : run m 0 (initial inputBits) = cfg0 := by rfl
+def cfg1 : Config := ⟨2, ⟨[.zero, .one, .zero], .one, [.one, .zero, .zero, .one, .one, .zero, .one, .zero, .zero, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .one, .zero, .one, .zero, .one, .zero, .one, .one, .zero, .one, .zero, .zero, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .zero, .one, .one, .zero, .one, .zero, .zero, .zero, .one, .one, .one, .one, .zero, .zero, .one, .zero, .one, .one, .zero, .zero, .one, .zero, .zero]⟩, ⟨[.zero, .zero], .blank, [.one]⟩⟩
+theorem segment1 : run m 16 cfg0 = cfg1 := by rfl
+theorem prefix1 : run m 16 (initial inputBits) = cfg1 := by
+  calc
+    run m 16 (initial inputBits) = run m 16 (run m 0 (initial inputBits)) := trace_run_add m 0 16 _
+    _ = run m 16 cfg0 := congrArg (run m 16) prefix0
+    _ = cfg1 := segment1
+def cfg2 : Config := ⟨2, ⟨[.zero, .one, .zero, .zero, .blank, .one, .zero, .zero, .zero, .one, .zero], .zero, [.zero, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .one, .zero, .one, .zero, .one, .zero, .one, .one, .zero, .one, .zero, .zero, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .zero, .one, .one, .zero, .one, .zero, .zero, .zero, .one, .one, .one, .one, .zero, .zero, .one, .zero, .one, .one, .zero, .zero, .one, .zero, .zero]⟩, ⟨[.zero, .zero, .blank, .one, .zero, .zero], .one, []⟩⟩
+theorem segment2 : run m 16 cfg1 = cfg2 := by rfl
+theorem prefix2 : run m 32 (initial inputBits) = cfg2 := by
+  calc
+    run m 32 (initial inputBits) = run m 16 (run m 16 (initial inputBits)) := trace_run_add m 16 16 _
+    _ = run m 16 cfg1 := congrArg (run m 16) prefix1
+    _ = cfg2 := segment2
+def cfg3 : Config := ⟨5, ⟨[.one, .zero, .one, .zero, .one, .zero, .zero, .blank, .one, .zero, .zero, .zero, .one, .zero], .one, [.one, .one, .one, .zero, .zero, .zero, .one, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .one, .zero, .one, .zero, .one, .zero, .one, .one, .zero, .one, .zero, .zero, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .zero, .one, .one, .zero, .one, .zero, .zero, .zero, .one, .one, .one, .one, .zero, .zero, .one, .zero, .one, .one, .zero, .zero, .one, .zero, .zero]⟩, ⟨[], .blank, [.one, .blank, .blank, .blank, .blank, .blank, .blank, .one]⟩⟩
+theorem segment3 : run m 16 cfg2 = cfg3 := by rfl
+theorem prefix3 : run m 48 (initial inputBits) = cfg3 := by
+  calc
+    run m 48 (initial inputBits) = run m 16 (run m 32 (initial inputBits)) := trace_run_add m 32 16 _
+    _ = run m 16 cfg2 := congrArg (run m 16) prefix2
+    _ = cfg3 := segment3
+def cfg4 : Config := ⟨6, ⟨[.zero, .one, .zero, .zero, .one, .one, .zero, .one, .zero, .one, .zero, .zero, .blank, .one, .zero, .zero, .zero, .one, .zero], .zero, [.zero, .one, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .one, .zero, .one, .zero, .one, .zero, .one, .one, .zero, .one, .zero, .zero, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .zero, .one, .one, .zero, .one, .zero, .zero, .zero, .one, .one, .one, .one, .zero, .zero, .one, .zero, .one, .one, .zero, .zero, .one, .zero, .zero]⟩, ⟨[], .zero, [.blank, .one, .zero, .one, .blank, .blank, .blank, .one]⟩⟩
+theorem segment4 : run m 16 cfg3 = cfg4 := by rfl
+theorem prefix4 : run m 64 (initial inputBits) = cfg4 := by
+  calc
+    run m 64 (initial inputBits) = run m 16 (run m 48 (initial inputBits)) := trace_run_add m 48 16 _
+    _ = run m 16 cfg3 := congrArg (run m 16) prefix3
+    _ = cfg4 := segment4
+def cfg5 : Config := ⟨3, ⟨[.zero, .zero, .zero, .zero, .one, .one, .zero, .one, .zero, .one, .zero, .zero, .blank, .one, .zero, .zero, .zero, .one, .zero], .zero, [.blank, .one, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .one, .zero, .one, .zero, .one, .zero, .one, .one, .zero, .one, .zero, .zero, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .zero, .one, .one, .zero, .one, .zero, .zero, .zero, .one, .one, .one, .one, .zero, .zero, .one, .zero, .one, .one, .zero, .zero, .one, .zero, .zero]⟩, ⟨[.one, .blank, .one], .zero, [.blank, .zero, .blank, .one, .zero, .one, .blank, .blank, .blank, .one]⟩⟩
+theorem segment5 : run m 16 cfg4 = cfg5 := by rfl
+theorem prefix5 : run m 80 (initial inputBits) = cfg5 := by
+  calc
+    run m 80 (initial inputBits) = run m 16 (run m 64 (initial inputBits)) := trace_run_add m 64 16 _
+    _ = run m 16 cfg4 := congrArg (run m 16) prefix4
+    _ = cfg5 := segment5
+def cfg6 : Config := ⟨0, ⟨[.one, .zero, .zero, .zero, .zero, .zero, .one, .one, .zero, .one, .zero, .one, .zero, .zero, .blank, .one, .zero, .zero, .zero, .one, .zero], .one, [.zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .one, .zero, .one, .zero, .one, .zero, .one, .one, .zero, .one, .zero, .zero, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .one, .one, .one, .one, .one, .zero, .zero, .zero, .one, .zero, .one, .one, .zero, .one, .zero, .zero, .zero, .one, .one, .one, .one, .zero, .zero, .one, .zero, .one, .one, .zero, .zero, .one, .zero, .zero]⟩, ⟨[.blank], .blank, [.blank, .blank, .blank, .zero, .blank, .one, .zero, .one, .blank, .blank, .blank, .one]⟩⟩
+theorem segment6 : run m 16 cfg5 = cfg6 := by rfl
+theorem prefix6 : run m 96 (initial inputBits) = cfg6 := by
+  calc
+    run m 96 (initial inputBits) = run m 16 (run m 80 (initial inputBits)) := trace_run_add m 80 16 _
+    _ = run m 16 cfg5 := congrArg (run m 16) prefix5
+    _ = cfg6 := segment6
+theorem trace_stable (m : Machine) (s : Config) (h : s.state < 2) (n : Nat) :
+    run m n s = s := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simpa [run, step, h] using ih
+theorem full_prefix : run m 2113 (initial inputBits) = cfg6 := by
+  calc
+    run m 2113 (initial inputBits) = run m 2017 (run m 96 (initial inputBits)) := trace_run_add m 96 2017 _
+    _ = run m 2017 cfg6 := congrArg (run m 2017) prefix6
+    _ = cfg6 := trace_stable m cfg6 (by decide) 2017
+theorem trace_match : (final m 24 1 f).state = 0 := by
+  unfold final
+  rw [budget_eq, encoding_match, full_prefix] <;> decide
+#print axioms encoding_match
+#print axioms trace_match
