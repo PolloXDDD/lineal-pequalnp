@@ -1,7 +1,7 @@
 # OMEGA — live research progress
 
-Updated (UTC): 2026-12-17T20:14:56.898886+00:00
-Run: 50141307068-1 | Phase: batch-18-search
+Updated (UTC): 2026-12-17T20:16:09.522202+00:00
+Run: 50141307068-1 | Phase: batch-18-verified-with-pending
 
 | Metric | Cumulative |
 |---|---:|
@@ -12,7 +12,7 @@ Run: 50141307068-1 | Phase: batch-18-search
 | Skipped indices | 78,877,584 |
 | Empirical survivors | 0 |
 
-Pending trace certificates (not verified): 77
+Pending trace certificates (not verified): 78
 
 Verified candidate target: False
 
