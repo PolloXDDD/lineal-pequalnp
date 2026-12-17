@@ -1,15 +1,15 @@
 # OMEGA — live research progress
 
-Updated (UTC): 2026-12-17T14:52:04.800508+00:00
-Run: 50074565542-1 | Phase: batch-20-verified-with-pending
+Updated (UTC): 2026-12-17T14:52:18.142518+00:00
+Run: 50074565542-1 | Phase: batch-21-search
 
 | Metric | Cumulative |
 |---|---:|
-| Iterations | 149,760,000 |
-| Evaluated candidates | 75,271,088 |
-| Wrong answers | 70,284,684 |
-| Budget exceeded | 4,986,404 |
-| Skipped indices | 74,488,912 |
+| Iterations | 150,160,000 |
+| Evaluated candidates | 75,471,600 |
+| Wrong answers | 70,471,795 |
+| Budget exceeded | 4,999,805 |
+| Skipped indices | 74,688,400 |
 | Empirical survivors | 0 |
 
 Pending trace certificates (not verified): 70
@@ -18,10 +18,10 @@ Verified candidate target: False
 
 | Shard | Cursor | Next indexed machine |
 |---|---:|---:|
-| 0 | 37,440,000 | 74,880,000 |
-| 1 | 37,440,000 | 74,880,001 |
-| 2 | 37,440,000 | 74,880,002 |
-| 3 | 37,440,000 | 74,880,003 |
+| 0 | 37,540,000 | 75,080,000 |
+| 1 | 37,540,000 | 75,080,001 |
+| 2 | 37,540,000 | 75,080,002 |
+| 3 | 37,540,000 | 75,080,003 |
 
 Finite tests and certified auxiliary lemmas do not establish P=NP.
 [Full history](../history)
