@@ -1,0 +1,641 @@
+[
+  {
+    "file": "machines-0_trace0.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "direct",
+    "budget": 104,
+    "reason": "",
+    "id": "8109aac744e96e6130b2b69851aa05186074247b043473ab44036fc9be02a3f9"
+  },
+  {
+    "file": "machines-0_trace1.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 201,
+    "reason": "",
+    "id": "141396785768fbeb4fd41057c49fb8c900b1507ab5ef00d36debb9ac7747b154"
+  },
+  {
+    "file": "machines-0_trace2.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2445,
+    "reason": "",
+    "id": "b3806f68222ecabd067abbc30d3735b50bc295f2c7751648b89e9f289b8c9774"
+  },
+  {
+    "file": "machines-0_trace3.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "direct",
+    "budget": 104,
+    "reason": "",
+    "id": "5065a53f4c8e0b5f48b97e5413b97eba043653befed318b1d18dea0674213eff"
+  },
+  {
+    "file": "machines-0_trace4.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "direct",
+    "budget": 104,
+    "reason": "",
+    "id": "53c929b7c88ba801d098c07f067a9cf571bb4cd9664e32314b4094e404c0f196"
+  },
+  {
+    "file": "machines-0_trace5.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 632,
+    "reason": "",
+    "id": "1d1327ec70b43cffe7c008049f4d13aa8d53371a302796023385540c97cae9ca"
+  },
+  {
+    "file": "machines-0_trace6.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2445,
+    "reason": "",
+    "id": "87992ae761a4b11c30ef9c79bd4c3367665e858786c3d5500763cf6bf78ae06b"
+  },
+  {
+    "file": "machines-0_trace7.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "direct",
+    "budget": 104,
+    "reason": "",
+    "id": "20634bb66328960f33ddf34931968b15accf02c725f334051bb9aee38cf2ce05"
+  },
+  {
+    "file": "machines-0_trace8.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 1298,
+    "reason": "",
+    "id": "406249d4531c1706fcb43f33884c778a8b31cb170e3390da9a5facdb5635259f"
+  },
+  {
+    "file": "machines-0_trace9.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "direct",
+    "budget": 96,
+    "reason": "",
+    "id": "e6d11f5ae70f6d3292ec2228612e95da0fe2a3af246f53c257b282ec4075303b"
+  },
+  {
+    "file": "machines-0_trace10.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2445,
+    "reason": "",
+    "id": "f77a8985b3264a6486426c3c5c9522879d2c76ae44b63eb4a29a52cf2f2f83b9"
+  },
+  {
+    "file": "machines-0_trace11.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2445,
+    "reason": "",
+    "id": "084e64eb575bfcc5680a4753017a80e892bfe014c8a330cb623918d2b5c91e80"
+  },
+  {
+    "file": "machines-0_trace12.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 1074,
+    "reason": "",
+    "id": "d3a80bf770aa29c0dfe6a300f67d011a90e7128e56d73a9ff355e3fd45b97920"
+  },
+  {
+    "file": "machines-0_trace13.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 246,
+    "reason": "",
+    "id": "eac9811ee3e64b8d619945db3a4beca4b0f4070cabf390aba7ba584640669995"
+  },
+  {
+    "file": "machines-0_trace14.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "direct",
+    "budget": 96,
+    "reason": "",
+    "id": "ed77d6c6e16387690805e975054e6cd0829391f93cb01b85c7e3c4236fdd5874"
+  },
+  {
+    "file": "machines-0_trace15.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "direct",
+    "budget": 72,
+    "reason": "",
+    "id": "e5959043f08f36a5774c1183c61ba317847a2bd7c2938a070a34d332252b9eaa"
+  },
+  {
+    "file": "machines-1_trace0.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 888,
+    "reason": "",
+    "id": "a9f724cbf1ab167fdbf971d508546227ccc9c4b133565a40e34eebb1a6156598"
+  },
+  {
+    "file": "machines-1_trace1.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 1838,
+    "reason": "",
+    "id": "69a0d6812f34a20b10c1199ec26331333296023eb8aed31c1656adca208c8e83"
+  },
+  {
+    "file": "machines-1_trace2.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 3533,
+    "reason": "",
+    "id": "a2c9da109f56fbf2da1d05a53c0ae4634114d9f8664776a2c0279a9be98e4bc7"
+  },
+  {
+    "file": "machines-1_trace3.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 3008,
+    "reason": "",
+    "id": "3542d7aa7a52f57c14ef6047fc750401e126528425baefa3d9ee1fa5bc63ebc0"
+  },
+  {
+    "file": "machines-1_trace4.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 3533,
+    "reason": "",
+    "id": "a4336b6c0b6f908a4ecc95ed2ddbd2e147a296f55262935cb62c486f684d09ff"
+  },
+  {
+    "file": "machines-1_trace5.lean",
+    "kind": "trace",
+    "accepted": false,
+    "status": "pending_resource",
+    "id": "84af0666ee77df58ad0a8dde8dce8816b842ecc6b9a7c5520a43a30c24baab90",
+    "budget": 3533,
+    "reason": "already queued"
+  },
+  {
+    "file": "machines-1_trace6.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2016,
+    "reason": "",
+    "id": "252fb0eaedc1968eb2f1d109cd62c6064fd22c20331021aeaa0a39583031fbdb"
+  },
+  {
+    "file": "machines-1_trace7.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 4031,
+    "reason": "",
+    "id": "891a61941932021c479c64deeef65ef3f222c53df4fc3431fdddbfdb152b8fe1"
+  },
+  {
+    "file": "machines-1_trace8.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2283,
+    "reason": "",
+    "id": "08975da390022045f44af5c5f10aa88c507ba7603932811232018fe662a890e5"
+  },
+  {
+    "file": "machines-1_trace9.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 4031,
+    "reason": "",
+    "id": "bb98b1142a3f6788b31f7ab892e3c1ee38404fa795dc700e94201eaf15a47a37"
+  },
+  {
+    "file": "machines-1_trace10.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 1551,
+    "reason": "",
+    "id": "35280695d291b583e98a17f10d68807fb70ebcbbdaf9e267bc4e4d8bfc66c4bb"
+  },
+  {
+    "file": "machines-1_trace11.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 760,
+    "reason": "",
+    "id": "1379e5b65eb7566fe22336c42ff7acbdb3a667ab51de086e7c3efaf3ba3f17c7"
+  },
+  {
+    "file": "machines-1_trace12.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 1363,
+    "reason": "",
+    "id": "ef3fc4eaa506b1f16ecea94c413262a427854b31cb8db25cda795647f46f4a1e"
+  },
+  {
+    "file": "machines-1_trace13.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 4031,
+    "reason": "",
+    "id": "a34ab8967d7e678329e00d13124e79d4190de4aaebbd2fe7eb18d84154cc71e6"
+  },
+  {
+    "file": "machines-1_trace14.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 4038,
+    "reason": "",
+    "id": "c9f4f15df4f9fbd6006e22563583bdd438f1a437d5049b13b812f6fa632c2ee1"
+  },
+  {
+    "file": "machines-1_trace15.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2283,
+    "reason": "",
+    "id": "2a3752104a76da78a3dae125ed1c307e29b5a7e5b20a359d7d6a8610ad317062"
+  },
+  {
+    "file": "machines-2_trace0.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 509,
+    "reason": "",
+    "id": "92b3062addb8cfa87af3390e77e2a836af838cb7021c1b83e7d7bddee4d06eab"
+  },
+  {
+    "file": "machines-2_trace1.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 441,
+    "reason": "",
+    "id": "cb2ae05896adc8503d9faebc7960ea26e31e24b5eab8be891b0b57ca73a252cf"
+  },
+  {
+    "file": "machines-2_trace2.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 152,
+    "reason": "",
+    "id": "754133fa3c810c45d3de240c632eb6cbdd91a3478cc4e2b7cf977f42473a5f66"
+  },
+  {
+    "file": "machines-2_trace3.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 473,
+    "reason": "",
+    "id": "ebe7ffe87f50a7fd4df1735f4ff03632730a179033a95525fb4ccaccc3b1204d"
+  },
+  {
+    "file": "machines-2_trace4.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 473,
+    "reason": "",
+    "id": "22b52550798ab99e11fe260b104ee03bb98610db4be245180354d42ea8f51fee"
+  },
+  {
+    "file": "machines-2_trace5.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 152,
+    "reason": "",
+    "id": "127e80d2e0f852b2d7dafb55feb497a2c4c678e7524c8e322dd96df324634e99"
+  },
+  {
+    "file": "machines-2_trace6.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 473,
+    "reason": "",
+    "id": "68d1e6421565c54f896c45eb91d5504548744f99489fe4ca1d8c40410a053ea1"
+  },
+  {
+    "file": "machines-2_trace7.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 473,
+    "reason": "",
+    "id": "b2201d7cce7c0d4929e3c6503498d3144b00ae9dca3986d6e6a85378ba445d58"
+  },
+  {
+    "file": "machines-2_trace8.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 473,
+    "reason": "",
+    "id": "cc2d4f05e09223c9efb0c182956f6a9aac31bb24a2a43865b24a78d188ba61b5"
+  },
+  {
+    "file": "machines-2_trace9.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 586,
+    "reason": "",
+    "id": "84d8c988369962db87e04613f7c510f80a9f38c46170f71ca9b7031c93777089"
+  },
+  {
+    "file": "machines-2_trace10.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "direct",
+    "budget": 37,
+    "reason": "",
+    "id": "65e8d9be0c9bbda597c3717f73bdaf0de906a9035f52df67b3fe57f2ea9f378a"
+  },
+  {
+    "file": "machines-2_trace11.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 473,
+    "reason": "",
+    "id": "289ea0206cedfd67983a30e44fefadbcc4ca6f2e6b1f1cec93019e76e4bc337d"
+  },
+  {
+    "file": "machines-2_trace12.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 473,
+    "reason": "",
+    "id": "fab8711ab899107eb127e16ef22be43b0c885268481155ccb0b334b315c8ed95"
+  },
+  {
+    "file": "machines-2_trace13.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 560,
+    "reason": "",
+    "id": "a5639048d2d42497a30f2eee7f09ff6a891582f0505498f45b2df461ab9f452e"
+  },
+  {
+    "file": "machines-2_trace14.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 473,
+    "reason": "",
+    "id": "0f816827f3e62ad199b1d470e846e82a04d4bef745446e1d4e0b165920d7eb59"
+  },
+  {
+    "file": "machines-2_trace15.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 152,
+    "reason": "",
+    "id": "8f9e30d890ccfa953927e6dcac9049d0a5147b8595db46e6d5ac2be583c7946b"
+  },
+  {
+    "file": "machines-3_trace0.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2617,
+    "reason": "",
+    "id": "ab1f1d0972b43cbddab23b8d92c7ef18b41f6c4770c440fbf8f3f969e3b95666"
+  },
+  {
+    "file": "machines-3_trace1.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 1435,
+    "reason": "",
+    "id": "040c53c3828d8f8b687fbf64eb65422aec12bb0d3fabd04f5c7ccdcc500c192e"
+  },
+  {
+    "file": "machines-3_trace2.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 880,
+    "reason": "",
+    "id": "40c89f2be8ccd9ae9d665239ece2569d17b6a3d9047969a358656683751e919c"
+  },
+  {
+    "file": "machines-3_trace3.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2617,
+    "reason": "",
+    "id": "89f0ed34b3fc9b40fbc9166eaf931307e4cca608a7eb268c3d78ab8544f69a8e"
+  },
+  {
+    "file": "machines-3_trace4.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 1435,
+    "reason": "",
+    "id": "c31806253ea97d46e29b5b2716b94ad3b714aaa4ef067ecf184479ff17aa332b"
+  },
+  {
+    "file": "machines-3_trace5.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2617,
+    "reason": "",
+    "id": "f3c1731b1a2583476375f263a487b2986df93f2fc71230f7d1adf41c1a48836f"
+  },
+  {
+    "file": "machines-3_trace6.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2617,
+    "reason": "",
+    "id": "c5b22a16d1a19ebf476a8a341588c574ca65502b594a51e8ff574c1dc8d05e17"
+  },
+  {
+    "file": "machines-3_trace7.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2617,
+    "reason": "",
+    "id": "ebb59573f4cb0506e1b53e0c43f38e7a2210c88bac07117694d5f5b85f3b7352"
+  },
+  {
+    "file": "machines-3_trace8.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 1989,
+    "reason": "",
+    "id": "b307762491d842aacd680e06b3d0926d9668abedf7bc0ad98da8557c7460b522"
+  },
+  {
+    "file": "machines-3_trace9.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2617,
+    "reason": "",
+    "id": "8a1661858ff90e68da6cd397f51dd331f6070289062ce6b5097333b2c1dc80c6"
+  },
+  {
+    "file": "machines-3_trace10.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 792,
+    "reason": "",
+    "id": "4b3211e9f195e58c5db397a78e5a3a0cc235159b23ba6c2d5e9a7be0481590cd"
+  },
+  {
+    "file": "machines-3_trace11.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2198,
+    "reason": "",
+    "id": "32174731863920abe5545f44bf32db98b692f64563776e90d075942656e1ad1b"
+  },
+  {
+    "file": "machines-3_trace12.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2617,
+    "reason": "",
+    "id": "209005271b73221e98cbbc2e75e946f5a2628240dede6ecd7554675767446cca"
+  },
+  {
+    "file": "machines-3_trace13.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2617,
+    "reason": "",
+    "id": "726bb2fb7d3890e16b127ceef46b21159bdd92bf5279c59d1207583a1d9430f4"
+  },
+  {
+    "file": "machines-3_trace14.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2198,
+    "reason": "",
+    "id": "db981c1822613a0d79cb8d1dbe0dc120ba1a7a45dac8d8ebc0cb546f07e0d9ef"
+  },
+  {
+    "file": "machines-3_trace15.lean",
+    "kind": "trace",
+    "accepted": true,
+    "status": "verified",
+    "method": "chunked",
+    "budget": 2617,
+    "reason": "",
+    "id": "17252edacebff572c60de3dfd9f2c6ac0b0f9fd02a451fbb7715234082d9fddd"
+  }
+]
