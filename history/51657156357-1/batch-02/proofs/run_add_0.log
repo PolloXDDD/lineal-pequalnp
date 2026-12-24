@@ -1,0 +1,10 @@
+out/proofs/run_add_0.lean:5:10: error: Tactic `rfl` failed: The left-hand side
+  run m✝ (a✝ + b✝) s✝
+is not definitionally equal to the right-hand side
+  run m✝ b✝ (run m✝ a✝ s✝)
+
+m✝ : Machine
+a✝ b✝ : Nat
+s✝ : Config
+⊢ run m✝ (a✝ + b✝) s✝ = run m✝ b✝ (run m✝ a✝ s✝)
+'run_add' depends on axioms: [propext, sorryAx]
