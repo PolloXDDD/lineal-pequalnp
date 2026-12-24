@@ -1,64 +1,63 @@
 {
   "schema": 1,
   "run": "51524569179-1",
-  "phase": "batch-24-verified-with-pending",
+  "phase": "batch-25-search",
   "source_commit": "d7ab1b08e6d48007c6051eeb1e6256e2a85b40a5",
   "shard_count": 4,
   "totals": {
-    "cursor": 456560000,
-    "tested": 228963216,
-    "wrong": 213755646,
-    "budget_exceeded": 15207570,
-    "skipped": 227596784,
+    "cursor": 456960000,
+    "tested": 229163536,
+    "wrong": 213942623,
+    "budget_exceeded": 15220913,
+    "skipped": 227796464,
     "survivors_total": 0
   },
   "shards": [
     {
       "seed": 0,
-      "cursor": 114140000,
-      "tested": 57240804,
-      "wrong": 45664397,
-      "budget_exceeded": 11576407,
-      "skipped": 56899196,
+      "cursor": 114240000,
+      "tested": 57290884,
+      "wrong": 45704356,
+      "budget_exceeded": 11586528,
+      "skipped": 56949116,
       "survivors_total": 0,
       "counterexamples": 25,
-      "next_indexed_machine": 228280000
+      "next_indexed_machine": 228480000
     },
     {
       "seed": 1,
-      "cursor": 114140000,
-      "tested": 57240804,
-      "wrong": 55995568,
-      "budget_exceeded": 1245236,
-      "skipped": 56899196,
+      "cursor": 114240000,
+      "tested": 57290884,
+      "wrong": 56044583,
+      "budget_exceeded": 1246301,
+      "skipped": 56949116,
       "survivors_total": 0,
       "counterexamples": 31,
-      "next_indexed_machine": 228280001
+      "next_indexed_machine": 228480001
     },
     {
       "seed": 2,
-      "cursor": 114140000,
-      "tested": 57240804,
-      "wrong": 56115016,
-      "budget_exceeded": 1125788,
-      "skipped": 56899196,
+      "cursor": 114240000,
+      "tested": 57290884,
+      "wrong": 56164051,
+      "budget_exceeded": 1126833,
+      "skipped": 56949116,
       "survivors_total": 0,
       "counterexamples": 21,
-      "next_indexed_machine": 228280002
+      "next_indexed_machine": 228480002
     },
     {
       "seed": 3,
-      "cursor": 114140000,
-      "tested": 57240804,
-      "wrong": 55980665,
-      "budget_exceeded": 1260139,
-      "skipped": 56899196,
+      "cursor": 114240000,
+      "tested": 57290884,
+      "wrong": 56029633,
+      "budget_exceeded": 1261251,
+      "skipped": 56949116,
       "survivors_total": 0,
       "counterexamples": 25,
-      "next_indexed_machine": 228280003
+      "next_indexed_machine": 228480003
     }
   ],
   "pending_traces": 172,
-  "updated_utc": "2026-12-24T06:40:58.931284+00:00",
-  "verified_target": false
+  "updated_utc": "2026-12-24T06:41:08.926574+00:00"
 }
