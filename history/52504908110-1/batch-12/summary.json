@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "run": "52504908110-1",
+  "phase": "batch-12-search",
+  "source_commit": "d7ab1b08e6d48007c6051eeb1e6256e2a85b40a5",
+  "shard_count": 4,
+  "totals": {
+    "cursor": 625360000,
+    "tested": 313479696,
+    "wrong": 292645803,
+    "budget_exceeded": 20833893,
+    "skipped": 311880304,
+    "survivors_total": 0
+  },
+  "shards": [
+    {
+      "seed": 0,
+      "cursor": 156340000,
+      "tested": 78369924,
+      "wrong": 62511188,
+      "budget_exceeded": 15858736,
+      "skipped": 77970076,
+      "survivors_total": 0,
+      "counterexamples": 25,
+      "next_indexed_machine": 312680000
+    },
+    {
+      "seed": 1,
+      "cursor": 156340000,
+      "tested": 78369924,
+      "wrong": 76661422,
+      "budget_exceeded": 1708502,
+      "skipped": 77970076,
+      "survivors_total": 0,
+      "counterexamples": 31,
+      "next_indexed_machine": 312680001
+    },
+    {
+      "seed": 2,
+      "cursor": 156340000,
+      "tested": 78369924,
+      "wrong": 76828012,
+      "budget_exceeded": 1541912,
+      "skipped": 77970076,
+      "survivors_total": 0,
+      "counterexamples": 21,
+      "next_indexed_machine": 312680002
+    },
+    {
+      "seed": 3,
+      "cursor": 156340000,
+      "tested": 78369924,
+      "wrong": 76645181,
+      "budget_exceeded": 1724743,
+      "skipped": 77970076,
+      "survivors_total": 0,
+      "counterexamples": 25,
+      "next_indexed_machine": 312680003
+    }
+  ],
+  "pending_traces": 248,
+  "updated_utc": "2026-12-29T11:05:24.262649+00:00"
+}
