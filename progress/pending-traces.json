@@ -98122,7 +98122,7 @@
     "reason": "Exceeded 128 explicit segments; deferred for a larger proof budget",
     "budget": 2283
   },
-  "03cef7a8400ea99021406e6115171086325392be802423fe843591052dcc6953": {
+  "c9f3ed0c76b7d8d698b77d807667f5deaf218779e0d0b3dec9429a201bdf4ad2": {
     "sample": {
       "candidate": {
         "table": [
@@ -98183,11 +98183,11 @@
             1
           ],
           [
-            5,
-            0,
+            3,
+            2,
             2,
             1,
-            0
+            -1
           ],
           [
             6,
@@ -98358,11 +98358,11 @@
             1
           ],
           [
-            5,
-            2,
-            2,
-            -1,
-            -1
+            6,
+            1,
+            0,
+            1,
+            1
           ],
           [
             4,
@@ -98386,11 +98386,11 @@
             -1
           ],
           [
-            5,
-            2,
+            3,
             0,
             0,
-            0
+            0,
+            -1
           ],
           [
             5,
@@ -98480,8 +98480,8 @@
     },
     "origin": {
       "shard": "machines-3",
-      "index": 1,
-      "cursor": 157940000
+      "index": 11,
+      "cursor": 158140000
     },
     "attempts": 1,
     "reason": "Exceeded 128 explicit segments; deferred for a larger proof budget",
