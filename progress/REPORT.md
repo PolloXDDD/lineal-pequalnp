@@ -1,7 +1,7 @@
 # OMEGA — live research progress
 
-Updated (UTC): 2027-01-01T01:01:53.789687+00:00
-Run: 53062227558-1 | Phase: batch-25-search
+Updated (UTC): 2027-01-01T01:02:49.353434+00:00
+Run: 53062227558-1 | Phase: batch-25-verified-with-pending
 
 | Metric | Cumulative |
 |---|---:|
