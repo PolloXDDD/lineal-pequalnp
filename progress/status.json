@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "run": "53167233669-1",
-  "phase": "batch-11-search",
+  "phase": "batch-11-verified-with-pending",
   "source_commit": "d7ab1b08e6d48007c6051eeb1e6256e2a85b40a5",
   "shard_count": 4,
   "totals": {
@@ -58,6 +58,7 @@
       "next_indexed_machine": 366480003
     }
   ],
-  "pending_traces": 284,
-  "updated_utc": "2027-01-01T16:53:40.949077+00:00"
+  "pending_traces": 285,
+  "updated_utc": "2027-01-01T16:54:41.552929+00:00",
+  "verified_target": false
 }
